@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manage user - Sub-Rosa</title></head>
+<body><main>
+  <h1>Manage user: <span th:text="${user.username}"></span></h1>
+  <nav><a th:href="@{/admin/users}">Users</a></nav>
+  <p th:if="${error}" role="alert" th:text="${error}"></p>
+  <p>Email: <span th:text="${user.email}"></span></p>
+  <p>Status: <span th:text="${user.enabled ? 'Enabled' : 'Disabled'}"></span></p>
+  <form th:action="@{/admin/users/{id}/enabled(id=${user.id})}" method="post">
+    <input type="hidden" name="version" th:value="${user.version}">
+    <input type="hidden" name="enabled" th:value="${!user.enabled}">
+    <button type="submit" th:text="${user.enabled ? 'Disable user' : 'Enable user'}"></button>
+  </form>
+  <h2>Reset password</h2>
+  <form th:action="@{/admin/users/{id}/password(id=${user.id})}" method="post">
+    <input type="hidden" name="version" th:value="${user.version}">
+    <p><label for="password">New password</label> <input id="password" name="password" type="password" required autocomplete="new-password" aria-describedby="password-help"></p>
+    <p id="password-help">Passwords must be nonempty and fit the configured UTF-8 byte limit (at most 72 bytes). Resetting clears lockout and preserves the current enabled status.</p>
+    <button type="submit">Reset password</button>
+  </form>
+</main></body>
+</html>

@@ -56,7 +56,7 @@ class FoundationsIT {
 
   @Test
   void migrationOwnsSchemaAndIsRepeatableWithoutChanges() {
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
     flyway.validate();
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     assertThat(

@@ -21,8 +21,14 @@ public record AuditEvent(Instant occurredAt, Type type, String actor, String tar
 
   /** Supported security transitions; no free-form details can carry credentials. */
   public enum Type {
-    /** The empty-database bootstrap created an identity. */
+    /** Bootstrap or an administrator created an identity. */
     USER_CREATED,
+    /** An administrator enabled an identity. */
+    USER_ENABLED,
+    /** An administrator disabled an identity. */
+    USER_DISABLED,
+    /** An administrator replaced a password without recording its value or hash. */
+    USER_PASSWORD_RESET,
     /** Credentials were accepted for an enabled, unlocked identity. */
     LOGIN_SUCCEEDED,
     /** Authentication failed without storing the submitted username or password. */

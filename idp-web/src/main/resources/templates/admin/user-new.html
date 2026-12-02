@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create user - Sub-Rosa</title></head>
+<body><main>
+  <h1>Create user</h1>
+  <nav><a th:href="@{/admin/users}">Users</a></nav>
+  <p th:if="${error}" role="alert" th:text="${error}"></p>
+  <form th:action="@{/admin/users}" method="post">
+    <p><label for="username">Username</label> <input id="username" name="username" th:value="${form.username}" required maxlength="200" autocomplete="off"></p>
+    <p><label for="email">Email (optional)</label> <input id="email" name="email" type="email" th:value="${form.email}" maxlength="320" autocomplete="off"></p>
+    <p><label for="password">Initial password</label> <input id="password" name="password" type="password" required autocomplete="new-password" aria-describedby="password-help"></p>
+    <p id="password-help">Passwords must be nonempty and fit the configured UTF-8 byte limit (at most 72 bytes).</p>
+    <p>New users are enabled and have no roles or group memberships.</p>
+    <button type="submit">Create user</button>
+  </form>
+</main></body>
+</html>

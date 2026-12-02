@@ -245,7 +245,7 @@ class AdminAuthorizationIT {
   @TestConfiguration(proxyBeanMethods = false)
   @RestController
   static class ProbeConfiguration {
-    @GetMapping({"/admin", "/admin/probe"})
+    @GetMapping("/admin/probe")
     String get() {
       return "Authorized";
     }

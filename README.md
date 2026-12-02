@@ -115,7 +115,15 @@ The `/admin` and `/admin/**` routes require an explicit direct or group grant of
 that role in that application. Access is checked on each request, so revoked
 grants and disabled or missing users lose console access in existing sessions.
 The same role name in another application grants no console access. Admin forms
-retain CSRF protection; the console pages remain future work.
+retain CSRF protection. The home page links to `/admin`; authorized administrators
+can list and create users at `/admin/users`, then enable/disable an identity or
+reset its password from its management page. New identities are enabled but
+receive no roles or memberships. Passwords use the existing bcrypt and UTF-8
+byte-limit policy and are never redisplayed. Resetting clears lockout counters
+and preserves enabled status and assignments; existing sessions keep their
+normal expiry. Migration V8 adds a shared optimistic version for status/password
+edits. Stale forms return HTTP 409 with current values for review; invalid forms
+return HTTP 400. Other entity-management pages remain pending.
 
 Migration V7 adds an append-only audit log for bootstrap identity creation, login
 success/failure (including throttling), account lockout, authorization-code
@@ -125,8 +133,10 @@ usernames, passwords, secrets, token values and token hashes are excluded.
 The synchronous `AuditLog` port joins token issuance transactions, so audit
 failures roll back issuance and serialization retries commit a single event.
 Database triggers reject updates, deletes and truncation; identity/application
-deletion preserves history. Console mutation events and the audit viewer will be
-added with the admin workflows.
+deletion preserves history. User creation, enable/disable and password reset also
+append identifier-only events in the mutation transaction, so an audit write
+failure rolls back the user change. The audit viewer and other console mutation
+events remain pending.
 
 Login requires CSRF, rotates the session ID, and redirects to the authenticated
 home page. Sign out there with the CSRF-protected form. Tabs sharing the cookie
@@ -272,7 +282,7 @@ with a required `kid` resolved only against the local published keys. It rejects
 unsigned tokens, other algorithms, unknown keys, tampering and critical headers.
 This is a signature primitive: callers must still validate issuer, audience, times,
 token type and protocol-specific claims. The OAuth endpoints below use these
-primitives; the admin UI remains deferred.
+primitives. Signing-key administration remains deferred.
 
 Tests cover encryption authentication, wrong secrets, concurrent bootstrap,
 database constraints, rollback on failed rotation, old signatures across rotation
