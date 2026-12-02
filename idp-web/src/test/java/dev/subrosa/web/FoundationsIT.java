@@ -56,13 +56,18 @@ class FoundationsIT {
 
   @Test
   void migrationOwnsSchemaAndIsRepeatableWithoutChanges() {
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
     flyway.validate();
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     assertThat(
             jdbc.queryForList(
                 "select tablename from pg_tables where schemaname = 'public'", String.class))
-        .contains("flyway_schema_history", "spring_session", "spring_session_attributes", "users");
+        .contains(
+            "flyway_schema_history",
+            "spring_session",
+            "spring_session_attributes",
+            "users",
+            "audit_log");
     assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
     assertThat(environment.getProperty("spring.jpa.open-in-view", Boolean.class)).isFalse();
     assertThat(environment.getProperty("spring.session.jdbc.initialize-schema")).isEqualTo("never");

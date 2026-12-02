@@ -327,7 +327,159 @@ class OAuthIT {
   }
 
   @Test
+  void auditIssuanceReplayAndRotationExcludeAllCredentials() throws Exception {
+    long start = auditPosition();
+    var rawCode = code();
+    var response = token(exchangeForm(rawCode));
+    assertThat(response.statusCode()).isEqualTo(200);
+    var body = json(response);
+    var refresh = (String) body.get("refresh_token");
+    assertThat(
+            token(
+                    Map.of(
+                        "grant_type",
+                        "refresh_token",
+                        "client_id",
+                        "test",
+                        "refresh_token",
+                        refresh))
+                .statusCode())
+        .isEqualTo(200);
+    assertThat(token(exchangeForm(rawCode)).statusCode()).isEqualTo(400);
+    assertThat(auditTypes(start))
+        .containsExactly(
+            "AUTHORIZATION_CODE_ISSUED",
+            "TOKEN_ISSUED",
+            "TOKEN_ISSUED",
+            "AUTHORIZATION_CODE_REUSED",
+            "REFRESH_FAMILY_REVOKED");
+    var stored = jdbc.queryForList("SELECT * FROM audit_log WHERE id > ?", start).toString();
+    assertThat(stored)
+        .contains(user.toString(), "client:test")
+        .doesNotContain(
+            rawCode,
+            refresh,
+            (String) body.get("access_token"),
+            (String) body.get("id_token"),
+            VERIFIER,
+            SECRET,
+            BearerSecrets.hash(rawCode),
+            BearerSecrets.hash(refresh));
+  }
+
+  @Test
+  void auditFailureRollsBackCodeConsumptionAndRefreshInsertion() throws Exception {
+    var rawCode = code();
+    long start = auditPosition();
+    installAuditFailure("RAISE EXCEPTION 'audit unavailable'");
+    try {
+      assertThat(token(exchangeForm(rawCode)).statusCode()).isEqualTo(500);
+      assertThat(auditTypes(start)).isEmpty();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT consumed_at IS NULL FROM authorization_codes WHERE code_hash = ?",
+                  Boolean.class,
+                  BearerSecrets.hash(rawCode)))
+          .isTrue();
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM refresh_tokens", Integer.class))
+          .isZero();
+    } finally {
+      removeAuditFailure();
+    }
+    assertThat(token(exchangeForm(rawCode)).statusCode()).isEqualTo(200);
+    assertThat(auditTypes(start)).containsExactly("TOKEN_ISSUED");
+  }
+
+  @Test
+  void auditSerializationRetryCommitsOnlyOneIssuanceEvent() throws Exception {
+    var rawCode = code();
+    long start = auditPosition();
+    jdbc.execute("CREATE SEQUENCE audit_retry_probe");
+    installAuditFailure(
+        "IF nextval('audit_retry_probe') = 1 THEN"
+            + " RAISE EXCEPTION 'retry audit' USING ERRCODE = '40001'; END IF");
+    try {
+      assertThat(token(exchangeForm(rawCode)).statusCode()).isEqualTo(200);
+      assertThat(auditTypes(start)).containsExactly("TOKEN_ISSUED");
+      assertThat(jdbc.queryForObject("SELECT last_value FROM audit_retry_probe", Long.class))
+          .isEqualTo(2);
+      assertThat(jdbc.queryForObject("SELECT count(*) FROM refresh_tokens", Integer.class))
+          .isEqualTo(1);
+    } finally {
+      removeAuditFailure();
+      jdbc.execute("DROP SEQUENCE audit_retry_probe");
+    }
+  }
+
+  @Test
+  void auditMachineIssuanceFailsClosedAndStoresNoSecret() throws Exception {
+    String basic =
+        "Basic "
+            + Base64.getEncoder()
+                .encodeToString(("machine:" + SECRET).getBytes(StandardCharsets.UTF_8));
+    long start = auditPosition();
+    installAuditFailure("RAISE EXCEPTION 'audit unavailable'");
+    try {
+      assertThat(token(Map.of("grant_type", "client_credentials"), basic).statusCode())
+          .isEqualTo(500);
+      assertThat(auditTypes(start)).isEmpty();
+    } finally {
+      removeAuditFailure();
+    }
+    var response = token(Map.of("grant_type", "client_credentials"), basic);
+    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(auditTypes(start)).containsExactly("TOKEN_ISSUED");
+    assertThat(jdbc.queryForList("SELECT * FROM audit_log WHERE id > ?", start).toString())
+        .contains("client:machine")
+        .doesNotContain(
+            SECRET, BearerSecrets.hash(SECRET), (String) json(response).get("access_token"));
+  }
+
+  @Test
+  void auditLogRejectsMutationAndSurvivesApplicationDeletion() {
+    code();
+    long last = auditPosition();
+    assertThatThrownBy(
+            () -> jdbc.update("UPDATE audit_log SET actor = 'changed' WHERE id = ?", last))
+        .hasMessageContaining("append-only");
+    assertThatThrownBy(() -> jdbc.update("DELETE FROM audit_log WHERE id = ?", last))
+        .hasMessageContaining("append-only");
+    assertThatThrownBy(() -> jdbc.execute("TRUNCATE audit_log"))
+        .hasMessageContaining("append-only");
+    jdbc.update("DELETE FROM applications");
+    assertThat(
+            jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE id = ?", Integer.class, last))
+        .isEqualTo(1);
+  }
+
+  private long auditPosition() {
+    return jdbc.queryForObject("SELECT COALESCE(max(id), 0) FROM audit_log", Long.class);
+  }
+
+  private List<String> auditTypes(long after) {
+    return jdbc.queryForList(
+        "SELECT event_type FROM audit_log WHERE id > ? ORDER BY id", String.class, after);
+  }
+
+  private void installAuditFailure(String body) {
+    jdbc.execute(
+        "CREATE FUNCTION audit_failure_probe() RETURNS trigger LANGUAGE plpgsql AS $$"
+            + " BEGIN IF NEW.event_type = 'TOKEN_ISSUED' THEN "
+            + body
+            + "; END IF; RETURN NEW; END $$");
+    jdbc.execute(
+        "CREATE TRIGGER audit_failure_probe BEFORE INSERT ON audit_log"
+            + " FOR EACH ROW EXECUTE FUNCTION audit_failure_probe()");
+  }
+
+  private void removeAuditFailure() {
+    jdbc.execute("DROP TRIGGER audit_failure_probe ON audit_log");
+    jdbc.execute("DROP FUNCTION audit_failure_probe()");
+  }
+
+  @Test
   void concurrentCodeRedemptionAndRefreshHaveSingleWinner() throws Exception {
+    long start = auditPosition();
     var form = exchangeForm(code());
     try (var executor = Executors.newFixedThreadPool(2)) {
       var attempts =
@@ -357,6 +509,8 @@ class OAuthIT {
                           (String) json(success).get("refresh_token")))
                   .statusCode())
           .isEqualTo(400);
+      assertThat(auditTypes(start).stream().filter("TOKEN_ISSUED"::equals)).hasSize(3);
+      assertThat(auditTypes(start).stream().filter("REFRESH_FAMILY_REVOKED"::equals)).hasSize(2);
     }
   }
 

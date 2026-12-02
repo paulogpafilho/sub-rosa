@@ -69,6 +69,24 @@ class AdminAuthorizationIT {
   }
 
   @Test
+  void auditAdminDecisionsUseSubjectIdentifiers() throws Exception {
+    try (var browser = new Browser()) {
+      browser.login("admin");
+      final long start =
+          jdbc.queryForObject("SELECT COALESCE(max(id), 0) FROM audit_log", Long.class);
+      assertThat(browser.get("/admin").statusCode()).isEqualTo(403);
+      grant(user);
+      assertThat(browser.get("/admin").statusCode()).isEqualTo(200);
+      assertThat(
+              jdbc.queryForList(
+                  "SELECT event_type FROM audit_log WHERE id > ? ORDER BY id", String.class, start))
+          .containsExactly("ADMIN_ACCESS_DENIED", "ADMIN_ACCESS_GRANTED");
+      assertThat(jdbc.queryForList("SELECT actor FROM audit_log WHERE id > ?", String.class, start))
+          .containsOnly("user:" + user);
+    }
+  }
+
+  @Test
   void migrationCreatesBuiltInApplicationAndRoleWithoutGrants() {
     assertThat(
             jdbc.queryForList(

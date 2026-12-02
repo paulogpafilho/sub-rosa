@@ -2,6 +2,7 @@ package dev.subrosa.web;
 
 import dev.subrosa.domain.AccessResolver;
 import dev.subrosa.domain.ApplicationRepository;
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.ClaimsMapper;
 import dev.subrosa.domain.ClientRepository;
 import dev.subrosa.domain.OAuthGrantStore;
@@ -85,8 +86,11 @@ class OAuthConfiguration {
       TokenClaimsFactory tokens,
       BearerSecrets secrets,
       Clock clock,
-      OAuthSettings settings) {
-    var issuer = new TokenIssuer(store, users, access, apps, mapper, tokens, secrets, settings);
+      OAuthSettings settings,
+      AuditLog audit) {
+    var issuer =
+        new TokenIssuer(
+            store, users, access, apps, mapper, tokens, secrets, settings, audit, clock);
     return new TokenService(
         List.of(
             new AuthorizationCodeGrantHandler(store, clock, settings, issuer),

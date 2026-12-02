@@ -97,6 +97,27 @@ class IdentityIT {
   }
 
   @Test
+  void auditIdentityOutcomesAndSingleLockoutExcludePasswordsAndUnknownNames() {
+    final long start =
+        jdbc.queryForObject("SELECT COALESCE(max(id), 0) FROM audit_log", Long.class);
+    assertThat(authentication.authenticate("untrusted-login-name", PASSWORD)).isEmpty();
+    assertThat(authentication.authenticate("admin", PASSWORD)).isPresent();
+    for (int index = 0; index < 6; index++) {
+      assertThat(authentication.authenticate("admin", "wrong-secret")).isEmpty();
+    }
+    var events =
+        jdbc.queryForList(
+            "SELECT event_type FROM audit_log WHERE id > ? ORDER BY id", String.class, start);
+    assertThat(events.stream().filter("LOGIN_SUCCEEDED"::equals)).hasSize(1);
+    assertThat(events.stream().filter("LOGIN_FAILED"::equals)).hasSize(7);
+    assertThat(events.stream().filter("ACCOUNT_LOCKED"::equals)).hasSize(1);
+    var stored = jdbc.queryForList("SELECT * FROM audit_log WHERE id > ?", start).toString();
+    assertThat(stored)
+        .contains(users.findByUsername("admin").orElseThrow().id().toString(), "anonymous")
+        .doesNotContain(PASSWORD, "wrong-secret", "untrusted-login-name", "$2a$", "$2b$");
+  }
+
+  @Test
   void bootstrapStoresOnlyHashAndDoesNotReplaceAnExistingAccount() throws Exception {
     var original = users.findByUsername("admin").orElseThrow();
     assertThat(passwords.matches(PASSWORD, original.passwordHash())).isTrue();

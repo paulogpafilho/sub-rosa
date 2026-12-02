@@ -1,5 +1,7 @@
 package dev.subrosa.persistence;
 
+import dev.subrosa.domain.AuditEvent;
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.User;
 import dev.subrosa.domain.UserRepository;
 import java.time.Duration;
@@ -15,11 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserRepositoryAdapter implements UserRepository {
   private final JpaUserRepository users;
   private final JdbcTemplate jdbc;
+  private final AuditLog audit;
 
   /** Uses JPA persistence and JDBC bootstrap serialization for identities. */
-  public UserRepositoryAdapter(JpaUserRepository users, JdbcTemplate jdbc) {
+  public UserRepositoryAdapter(JpaUserRepository users, JdbcTemplate jdbc, AuditLog audit) {
     this.users = users;
     this.jdbc = jdbc;
+    this.audit = audit;
   }
 
   @Override
@@ -49,13 +53,24 @@ public class UserRepositoryAdapter implements UserRepository {
       return false;
     }
     users.saveAndFlush(UserMapper.toEntity(user));
+    audit.append(
+        new AuditEvent(
+            user.createdAt(), AuditEvent.Type.USER_CREATED, "system", "user:" + user.id()));
     return true;
   }
 
   @Override
   @Transactional
   public boolean recordFailure(UUID id, Instant now, int threshold, Duration lockDuration) {
-    return users.recordFailure(id, now, threshold, now.plus(lockDuration)) == 1;
+    boolean recorded = users.recordFailure(id, now, threshold, now.plus(lockDuration)) == 1;
+    // The conditional update holds the row lock until commit, so this observes its own transition.
+    if (recorded
+        && Boolean.TRUE.equals(
+            jdbc.queryForObject(
+                "SELECT locked_until IS NOT NULL FROM users WHERE id = ?", Boolean.class, id))) {
+      audit.append(new AuditEvent(now, AuditEvent.Type.ACCOUNT_LOCKED, "user:" + id, "user:" + id));
+    }
+    return recorded;
   }
 
   @Override

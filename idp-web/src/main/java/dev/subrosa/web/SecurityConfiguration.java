@@ -1,6 +1,7 @@
 package dev.subrosa.web;
 
 import dev.subrosa.domain.AccessResolver;
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.AuthenticationService;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
@@ -26,7 +27,8 @@ class SecurityConfiguration {
       IpLoginThrottle throttle,
       Clock clock,
       IdentityProperties identity,
-      AccessResolver access)
+      AccessResolver access,
+      AuditLog audit)
       throws Exception {
     if (!environment.acceptsProfiles(Profiles.of("dev"))) {
       if (!"https".equals(properties.issuer().getScheme())) {
@@ -34,7 +36,8 @@ class SecurityConfiguration {
       }
       http.redirectToHttps(Customizer.withDefaults());
     }
-    http.authenticationProvider(new IdentityAuthenticationProvider(authentication, throttle));
+    http.authenticationProvider(
+        new IdentityAuthenticationProvider(authentication, throttle, audit, clock));
     http.cors(Customizer.withDefaults());
     http.csrf(csrf -> csrf.ignoringRequestMatchers("/oauth2/token", "/userinfo"));
     http.authorizeHttpRequests(
@@ -59,7 +62,7 @@ class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/")
                 .authenticated()
                 .requestMatchers("/admin", "/admin/**")
-                .access(new AdminAuthorization(access))
+                .access(new AdminAuthorization(access, audit, clock))
                 .anyRequest()
                 .denyAll());
     http.formLogin(

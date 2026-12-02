@@ -1,5 +1,6 @@
 package dev.subrosa.web;
 
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.AuthenticationService;
 import dev.subrosa.domain.PasswordHasher;
 import dev.subrosa.domain.User;
@@ -26,9 +27,13 @@ class IdentityConfiguration {
 
   @Bean
   AuthenticationService authenticationService(
-      UserRepository users, PasswordHasher passwords, Clock clock, IdentityProperties settings) {
+      UserRepository users,
+      PasswordHasher passwords,
+      Clock clock,
+      IdentityProperties settings,
+      AuditLog audit) {
     return new AuthenticationService(
-        users, passwords, clock, settings.lockoutFailures(), settings.lockoutDuration());
+        users, passwords, clock, settings.lockoutFailures(), settings.lockoutDuration(), audit);
   }
 
   @Bean

@@ -1,9 +1,12 @@
 package dev.subrosa.persistence;
 
+import dev.subrosa.domain.AuditEvent;
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.AuthorizationCode;
 import dev.subrosa.domain.OAuthGrantStore;
 import dev.subrosa.domain.RefreshToken;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Optional;
@@ -25,18 +28,29 @@ public class OAuthGrantStoreAdapter implements OAuthGrantStore {
   private final JpaRefreshTokenRepository refresh;
   private final JdbcTemplate jdbc;
   private final TransactionTemplate transaction;
+  private final AuditLog audit;
+  private final Clock clock;
 
   /** Uses JPA conditional updates and repeatable-read transactions for issuance callbacks. */
   public OAuthGrantStoreAdapter(
       JpaAuthorizationCodeRepository codes,
       JpaRefreshTokenRepository refresh,
       JdbcTemplate jdbc,
-      PlatformTransactionManager transactions) {
+      PlatformTransactionManager transactions,
+      AuditLog audit,
+      Clock clock) {
     this.codes = codes;
     this.refresh = refresh;
     this.jdbc = jdbc;
+    this.audit = audit;
+    this.clock = clock;
     this.transaction = new TransactionTemplate(transactions);
     this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+  }
+
+  @Override
+  public <T> T issueMachine(Supplier<T> issue) {
+    return transact(issue);
   }
 
   @Override
@@ -55,6 +69,12 @@ public class OAuthGrantStoreAdapter implements OAuthGrantStore {
     e.expiresAt = code.expiresAt();
     codes.saveAndFlush(e);
     jdbc.update("INSERT INTO refresh_families(family_id) VALUES (?)", code.familyId());
+    audit.append(
+        new AuditEvent(
+            clock.instant(),
+            AuditEvent.Type.AUTHORIZATION_CODE_ISSUED,
+            "user:" + code.userId(),
+            "client:" + code.clientId()));
   }
 
   @Override
@@ -86,7 +106,13 @@ public class OAuthGrantStoreAdapter implements OAuthGrantStore {
     }
     var e = found.get();
     if (e.consumedAt != null) {
-      revoke(e.familyId, now);
+      audit.append(
+          new AuditEvent(
+              now,
+              AuditEvent.Type.AUTHORIZATION_CODE_REUSED,
+              "client:" + e.clientId,
+              "family:" + e.familyId));
+      revoke(e.familyId, e.clientId, now);
       return Optional.empty();
     }
     if (!e.expiresAt.isAfter(now) || codes.consume(hash, now) != 1) {
@@ -132,7 +158,13 @@ public class OAuthGrantStoreAdapter implements OAuthGrantStore {
       return Optional.empty();
     }
     if (refresh.rotate(hash, now) != 1) {
-      revoke(e.familyId, now);
+      audit.append(
+          new AuditEvent(
+              now,
+              AuditEvent.Type.REFRESH_TOKEN_REUSED,
+              "client:" + e.clientId,
+              "family:" + e.familyId));
+      revoke(e.familyId, e.clientId, now);
       return Optional.empty();
     }
     return Optional.of(
@@ -164,11 +196,17 @@ public class OAuthGrantStoreAdapter implements OAuthGrantStore {
     }
   }
 
-  private void revoke(java.util.UUID family, Instant now) {
-    jdbc.update(
-        "UPDATE refresh_families SET revoked_at = COALESCE(revoked_at, ?) WHERE family_id = ?",
-        Timestamp.from(now),
-        family);
+  private void revoke(java.util.UUID family, String client, Instant now) {
+    int changed =
+        jdbc.update(
+            "UPDATE refresh_families SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL",
+            Timestamp.from(now),
+            family);
+    if (changed == 1) {
+      audit.append(
+          new AuditEvent(
+              now, AuditEvent.Type.REFRESH_FAMILY_REVOKED, "client:" + client, "family:" + family));
+    }
   }
 
   private static String join(Set<String> scopes) {

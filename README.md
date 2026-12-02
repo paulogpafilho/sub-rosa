@@ -117,6 +117,17 @@ grants and disabled or missing users lose console access in existing sessions.
 The same role name in another application grants no console access. Admin forms
 retain CSRF protection; the console pages remain future work.
 
+Migration V7 adds an append-only audit log for bootstrap identity creation, login
+success/failure (including throttling), account lockout, authorization-code
+issuance/reuse, token issuance, refresh reuse/family revocation and admin access
+decisions. Events contain timestamps, event types and identifiers; submitted
+usernames, passwords, secrets, token values and token hashes are excluded.
+The synchronous `AuditLog` port joins token issuance transactions, so audit
+failures roll back issuance and serialization retries commit a single event.
+Database triggers reject updates, deletes and truncation; identity/application
+deletion preserves history. Console mutation events and the audit viewer will be
+added with the admin workflows.
+
 Login requires CSRF, rotates the session ID, and redirects to the authenticated
 home page. Sign out there with the CSRF-protected form. Tabs sharing the cookie
 share the JDBC-backed session. Sessions expire after 30 idle minutes or eight

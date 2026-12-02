@@ -11,6 +11,7 @@ public final class AuthenticationService {
   private final Clock clock;
   private final int threshold;
   private final Duration lockDuration;
+  private final AuditLog audit;
 
   /** Uses the supplied password, identity and clock ports with the configured lockout policy. */
   public AuthenticationService(
@@ -18,7 +19,8 @@ public final class AuthenticationService {
       PasswordHasher passwords,
       Clock clock,
       int threshold,
-      Duration lockDuration) {
+      Duration lockDuration,
+      AuditLog audit) {
     if (threshold < 1 || lockDuration.isNegative() || lockDuration.isZero()) {
       throw new IllegalArgumentException("Invalid lockout policy");
     }
@@ -27,6 +29,7 @@ public final class AuthenticationService {
     this.clock = clock;
     this.threshold = threshold;
     this.lockDuration = lockDuration;
+    this.audit = audit;
   }
 
   /**
@@ -40,18 +43,32 @@ public final class AuthenticationService {
             : users.findByUsername(username);
     if (found.isEmpty()) {
       passwords.dummyMatch(password);
+      record(false, "anonymous");
       return Optional.empty();
     }
     var user = found.orElseThrow();
     boolean matches = passwords.matches(password, user.passwordHash());
     var now = clock.instant();
     if (!user.canAuthenticate(now)) {
+      record(false, "user:" + user.id());
       return Optional.empty();
     }
     if (!matches) {
       users.recordFailure(user.id(), now, threshold, lockDuration);
+      record(false, "user:" + user.id());
       return Optional.empty();
     }
-    return users.recordSuccess(user, now) ? Optional.of(user) : Optional.empty();
+    boolean accepted = users.recordSuccess(user, now);
+    record(accepted, "user:" + user.id());
+    return accepted ? Optional.of(user) : Optional.empty();
+  }
+
+  private void record(boolean accepted, String subject) {
+    audit.append(
+        new AuditEvent(
+            clock.instant(),
+            accepted ? AuditEvent.Type.LOGIN_SUCCEEDED : AuditEvent.Type.LOGIN_FAILED,
+            subject,
+            subject));
   }
 }

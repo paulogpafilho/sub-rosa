@@ -2,11 +2,14 @@ package dev.subrosa.oidc;
 
 import dev.subrosa.domain.AccessResolver;
 import dev.subrosa.domain.ApplicationRepository;
+import dev.subrosa.domain.AuditEvent;
+import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.ClaimsMapper;
 import dev.subrosa.domain.OAuthClient;
 import dev.subrosa.domain.OAuthGrantStore;
 import dev.subrosa.domain.RefreshToken;
 import dev.subrosa.domain.UserRepository;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +26,8 @@ public final class TokenIssuer {
   private final TokenClaimsFactory tokens;
   private final BearerSecrets secrets;
   private final OAuthSettings settings;
+  private final AuditLog audit;
+  private final Clock clock;
 
   /** Uses domain ports to resolve current claims and assemble signed and opaque credentials. */
   public TokenIssuer(
@@ -33,7 +38,9 @@ public final class TokenIssuer {
       ClaimsMapper mapper,
       TokenClaimsFactory tokens,
       BearerSecrets secrets,
-      OAuthSettings settings) {
+      OAuthSettings settings,
+      AuditLog audit,
+      Clock clock) {
     this.store = store;
     this.users = users;
     this.access = access;
@@ -42,14 +49,23 @@ public final class TokenIssuer {
     this.tokens = tokens;
     this.secrets = secrets;
     this.settings = settings;
+    this.audit = audit;
+    this.clock = clock;
   }
 
   /** Issues an access token for a client subject without user grants or refresh credentials. */
   public Map<String, Object> machine(OAuthClient client, Set<String> scopes) {
-    return response(
-        client,
-        tokens.access(client, audience(client), client.clientId(), scopes, Map.of(), false),
-        scopes);
+    return store.issueMachine(
+        () -> {
+          var result =
+              response(
+                  client,
+                  tokens.access(
+                      client, audience(client), client.clientId(), scopes, Map.of(), false),
+                  scopes);
+          record("client:" + client.clientId(), client);
+          return result;
+        });
   }
 
   /** Resolves current user claims and issues the credentials allowed by the granted scopes. */
@@ -94,7 +110,14 @@ public final class TokenIssuer {
               refreshExpiry));
       response.put("refresh_token", raw);
     }
+    record("user:" + subject, client);
     return response;
+  }
+
+  private void record(String actor, OAuthClient client) {
+    audit.append(
+        new AuditEvent(
+            clock.instant(), AuditEvent.Type.TOKEN_ISSUED, actor, "client:" + client.clientId()));
   }
 
   private Map<String, Object> response(OAuthClient client, String accessToken, Set<String> scopes) {
