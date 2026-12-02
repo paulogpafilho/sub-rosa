@@ -1,5 +1,6 @@
 package dev.subrosa.web;
 
+import dev.subrosa.domain.AccessResolver;
 import dev.subrosa.domain.AuthenticationService;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
@@ -24,7 +25,8 @@ class SecurityConfiguration {
       AuthenticationService authentication,
       IpLoginThrottle throttle,
       Clock clock,
-      IdentityProperties identity)
+      IdentityProperties identity,
+      AccessResolver access)
       throws Exception {
     if (!environment.acceptsProfiles(Profiles.of("dev"))) {
       if (!"https".equals(properties.issuer().getScheme())) {
@@ -56,6 +58,8 @@ class SecurityConfiguration {
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/")
                 .authenticated()
+                .requestMatchers("/admin", "/admin/**")
+                .access(new AdminAuthorization(access))
                 .anyRequest()
                 .denyAll());
     http.formLogin(

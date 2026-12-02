@@ -56,7 +56,7 @@ class FoundationsIT {
 
   @Test
   void migrationOwnsSchemaAndIsRepeatableWithoutChanges() {
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
     flyway.validate();
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     assertThat(
@@ -66,6 +66,12 @@ class FoundationsIT {
     assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
     assertThat(environment.getProperty("spring.jpa.open-in-view", Boolean.class)).isFalse();
     assertThat(environment.getProperty("spring.session.jdbc.initialize-schema")).isEqualTo("never");
+  }
+
+  @Test
+  void bootstrapDoesNotGrantConsoleAuthority() {
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM user_roles", Integer.class)).isZero();
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM group_roles", Integer.class)).isZero();
   }
 
   @Test

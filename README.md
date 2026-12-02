@@ -106,8 +106,16 @@ Open `http://idp.localtest.me:9000/login` and use the bootstrap credentials from
 your `.env`. The initial account is created only when no users exist; startup
 fails if that database is empty and bootstrap credentials are missing. Concurrent
 first starts serialize bootstrap creation. Later changes to these credentials do
-not reset an existing account. The account has no admin-console role yet; that
-console is a later phase.
+not reset an existing account. Bootstrap never grants admin-console access.
+
+Migration V6 creates the built-in `Sub-Rosa IdP` application (`urn:subrosa:idp`,
+ID `00000000-0000-0000-0000-000000000001`) and its `IDP_ADMIN` role
+(ID `00000000-0000-0000-0000-000000000002`), without assigning it to anyone.
+The `/admin` and `/admin/**` routes require an explicit direct or group grant of
+that role in that application. Access is checked on each request, so revoked
+grants and disabled or missing users lose console access in existing sessions.
+The same role name in another application grants no console access. Admin forms
+retain CSRF protection; the console pages remain future work.
 
 Login requires CSRF, rotates the session ID, and redirects to the authenticated
 home page. Sign out there with the CSRF-protected form. Tabs sharing the cookie
