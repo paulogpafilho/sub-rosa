@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:fragment="navigation" aria-label="Administration">
+  <a th:href="@{/admin}">Administration</a> |
+  <a th:href="@{/admin/users}">Users</a> |
+  <a th:href="@{/admin/groups}">Groups</a> |
+  <a th:href="@{/admin/applications}">Applications</a> |
+  <a th:href="@{/admin/roles}">Roles and assignments</a> |
+  <a th:href="@{/admin/clients}">OAuth clients</a> |
+  <a th:href="@{/admin/saml}">SAML providers</a> |
+  <a th:href="@{/admin/audit}">Audit log</a> |
+  <a th:href="@{/}">Home</a>
+</nav>
+</main></body></html>

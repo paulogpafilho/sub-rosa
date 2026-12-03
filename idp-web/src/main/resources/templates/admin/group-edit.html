@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1 th:text="${id == null ? 'Create group' : 'Edit group'}"></h1>
+<form th:action="${id == null} ? @{/admin/groups} : @{/admin/groups/{id}(id=${id})}" th:object="${form}" method="post">
+  <input th:if="${id != null}" type="hidden" th:field="*{version}">
+  <p><label>Name <input th:field="*{name}" maxlength="200" required></label></p>
+  <button type="submit">Save group</button>
+</form>
+<section th:if="${id != null}">
+  <h2>Membership</h2><p>Membership applies globally. Role grants remain application scoped.</p>
+  <ul><li th:each="user : ${users}"><form th:action="@{/admin/groups/{id}/members(id=${id})}" method="post">
+    <span th:text="${user.username}"></span>
+    <input type="hidden" name="version" th:value="${form.version}">
+    <input type="hidden" name="userId" th:value="${user.id}">
+    <input type="hidden" name="present" th:value="${!members.contains(user.id)}">
+    <button type="submit" th:text="${members.contains(user.id) ? 'Remove member' : 'Add member'}"></button>
+  </form></li></ul>
+  <h2>Delete group</h2><p>This removes all memberships and role grants for the group.</p>
+  <form th:action="@{/admin/groups/{id}/delete(id=${id})}" method="post">
+    <input type="hidden" name="version" th:value="${form.version}"><button type="submit">Delete group and its access</button>
+  </form>
+</section>
+</main></body></html>

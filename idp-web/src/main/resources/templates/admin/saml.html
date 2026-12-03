@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>SAML service providers</h1>
+<p>Manage registrations here. SAML login, metadata endpoints and metadata import are planned for Phase 6.</p>
+<p><a th:href="@{/admin/saml/new}">Register service provider</a></p>
+<ul><li th:each="provider : ${providers}"><a th:href="@{/admin/saml/{id}(id=${provider.id})}" th:text="${provider.entityId}"></a></li></ul>
+</main></body></html>

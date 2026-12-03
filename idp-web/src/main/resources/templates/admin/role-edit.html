@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1 th:text="${id == null ? 'Create role' : 'Edit role'}"></h1>
+<form th:action="${id == null} ? @{/admin/roles} : @{/admin/roles/{id}(id=${id})}" th:object="${form}" method="post">
+  <input th:if="${id != null}" type="hidden" th:field="*{version}">
+  <p><label>Name <input th:field="*{name}" maxlength="200" required></label></p>
+  <p><label>Application <select th:field="*{applicationId}" required><option value="">Choose application</option><option th:each="app : ${applications}" th:value="${app.id}" th:text="${app.name}"></option></select></label></p>
+  <p><label>Entitlements (one per line, up to 100) <textarea th:field="*{entitlements}" maxlength="20000" rows="6"></textarea></label></p>
+  <p>Use lowercase letters, digits, dots, underscores, colons and hyphens. Example: invoices:approve</p>
+  <button type="submit">Save role</button>
+</form>
+<section th:if="${id != null}">
+  <h2>Direct user assignments</h2>
+  <ul><li th:each="user : ${users}"><form th:action="@{/admin/roles/{id}/assignments(id=${id})}" method="post">
+    <span th:text="${user.username}"></span>
+    <input type="hidden" name="version" th:value="${form.version}"><input type="hidden" name="subjectId" th:value="${user.id}"><input type="hidden" name="kind" value="user">
+    <input type="hidden" name="present" th:value="${!assignedUsers.contains(user.id)}">
+    <button type="submit" th:text="${assignedUsers.contains(user.id) ? 'Revoke role' : 'Assign role'}"></button>
+  </form></li></ul>
+  <h2>Group assignments</h2>
+  <ul><li th:each="group : ${groups}"><form th:action="@{/admin/roles/{id}/assignments(id=${id})}" method="post">
+    <span th:text="${group.name}"></span>
+    <input type="hidden" name="version" th:value="${form.version}"><input type="hidden" name="subjectId" th:value="${group.id}"><input type="hidden" name="kind" value="group">
+    <input type="hidden" name="present" th:value="${!assignedGroups.contains(group.id)}">
+    <button type="submit" th:text="${assignedGroups.contains(group.id) ? 'Revoke role' : 'Assign role'}"></button>
+  </form></li></ul>
+  <h2>Delete role</h2><p>This removes its entitlements and all user and group assignments.</p>
+  <form th:action="@{/admin/roles/{id}/delete(id=${id})}" method="post"><input type="hidden" name="version" th:value="${form.version}"><button type="submit">Delete role and its assignments</button></form>
+</section>
+</main></body></html>

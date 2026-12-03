@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>Audit log</h1>
+<p>Newest events first, up to 100 per page. Dates include the entire selected UTC day. Actor filters match the full identifier, for example user:UUID.</p>
+<form th:action="@{/admin/audit}" method="get">
+  <label>Actor <input name="actor" th:value="${actor}" maxlength="256"></label>
+  <label>Event <select name="type"><option value="">All events</option><option th:each="eventType : ${types}" th:value="${eventType}" th:text="${eventType}" th:selected="${eventType == type}"></option></select></label>
+  <label>From <input type="date" name="from" th:value="${from}"></label>
+  <label>Through <input type="date" name="to" th:value="${to}"></label>
+  <button type="submit">Filter</button>
+</form>
+<table><thead><tr><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Target</th></tr></thead><tbody>
+<tr th:each="event : ${events}"><td th:text="${event.occurredAt}"></td><td th:text="${event.type}"></td><td th:text="${event.actor}"></td><td th:text="${event.target}"></td></tr>
+</tbody></table>
+<p th:if="${next != null}"><a th:href="@{/admin/audit(actor=${actor},type=${type},from=${from},to=${to},before=${next})}">Older events</a></p>
+</main></body></html>

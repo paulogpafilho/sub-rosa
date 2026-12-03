@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1 th:text="${id == null ? 'Create application' : 'Edit application'}"></h1>
+<form th:action="${id == null} ? @{/admin/applications} : @{/admin/applications/{id}(id=${id})}" th:object="${form}" method="post">
+  <input th:if="${id != null}" type="hidden" th:field="*{version}">
+  <p><label>Name <input th:field="*{name}" maxlength="200" required></label></p>
+  <p><label>Token audience <input th:field="*{audience}" maxlength="500" required></label></p>
+  <p><label>Description <textarea th:field="*{description}" maxlength="2000"></textarea></label></p>
+  <button type="submit">Save application</button>
+</form>
+<section th:if="${id != null}">
+  <h2>Delete application</h2>
+  <p>This removes all roles, entitlements, assignments, OAuth clients, outstanding OAuth grants and SAML registrations for this application. Audit history remains.</p>
+  <form th:action="@{/admin/applications/{id}/delete(id=${id})}" method="post">
+    <input type="hidden" name="version" th:value="${form.version}"><button type="submit">Delete application and its access</button>
+  </form>
+</section>
+</main></body></html>

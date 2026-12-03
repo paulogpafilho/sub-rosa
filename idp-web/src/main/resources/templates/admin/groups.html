@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>Groups</h1>
+<p><a th:href="@{/admin/groups/new}">Create group</a></p>
+<ul><li th:each="group : ${groups}"><a th:href="@{/admin/groups/{id}(id=${group.id})}" th:text="${group.name}"></a></li></ul>
+</main></body></html>

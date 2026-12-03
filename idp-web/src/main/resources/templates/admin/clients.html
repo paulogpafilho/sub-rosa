@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>OAuth clients</h1>
+<p>Register only trusted first-party clients with prior consent. Third-party onboarding and consent screens are not supported.</p>
+<p><a th:href="@{/admin/clients/new}">Register client</a></p>
+<ul><li th:each="client : ${clients}"><a th:href="@{/admin/clients/{id}(id=${client.clientId})}" th:text="${client.clientId}"></a></li></ul>
+</main></body></html>

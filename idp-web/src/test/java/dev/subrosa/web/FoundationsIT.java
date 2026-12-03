@@ -56,7 +56,7 @@ class FoundationsIT {
 
   @Test
   void migrationOwnsSchemaAndIsRepeatableWithoutChanges() {
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
     flyway.validate();
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     assertThat(
@@ -67,7 +67,8 @@ class FoundationsIT {
             "spring_session",
             "spring_session_attributes",
             "users",
-            "audit_log");
+            "audit_log",
+            "saml_sps");
     assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
     assertThat(environment.getProperty("spring.jpa.open-in-view", Boolean.class)).isFalse();
     assertThat(environment.getProperty("spring.session.jdbc.initialize-schema")).isEqualTo("never");

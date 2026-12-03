@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>Roles and assignments</h1>
+<p><a th:href="@{/admin/roles/new}">Create role</a></p>
+<table><thead><tr><th>Role</th><th>Application</th></tr></thead><tbody>
+<tr th:each="role : ${roles}"><td><a th:href="@{/admin/roles/{id}(id=${role.id})}" th:text="${role.name}"></a></td><td><a th:href="@{/admin/applications/{id}(id=${role.applicationId})}" th:text="${role.applicationId}"></a></td></tr>
+</tbody></table>
+</main></body></html>

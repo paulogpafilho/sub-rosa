@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>Review your form</h1>
+<p role="alert" th:text="${error}"></p>
+<p>Return to the form to correct its values. If the record changed, open it again to load the current version.</p>
+</main></body></html>

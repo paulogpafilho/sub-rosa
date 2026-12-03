@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1>Applications</h1>
+<p><a th:href="@{/admin/applications/new}">Create application</a></p>
+<table><thead><tr><th>Name</th><th>Audience</th></tr></thead><tbody>
+<tr th:each="app : ${applications}"><td><a th:href="@{/admin/applications/{id}(id=${app.id})}" th:text="${app.name}"></a></td><td th:text="${app.audience}"></td></tr>
+</tbody></table>
+</main></body></html>

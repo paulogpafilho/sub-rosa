@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1 th:text="${id == null ? 'Register SAML service provider' : 'Edit SAML service provider'}"></h1>
+<form th:action="${id == null} ? @{/admin/saml} : @{/admin/saml/{id}(id=${id})}" th:object="${form}" method="post">
+  <input th:if="${id != null}" type="hidden" th:field="*{version}">
+  <p><label>Application <select th:field="*{applicationId}" required><option value="">Choose application</option><option th:each="app : ${applications}" th:value="${app.id}" th:text="${app.name}"></option></select></label></p>
+  <p><label>Entity ID (absolute URI) <input th:field="*{entityId}" maxlength="2000" required></label></p>
+  <p><label>Exact ACS URL <input type="url" th:field="*{acsUrl}" maxlength="2000" required></label></p>
+  <p><label>NameID format <select th:field="*{nameIdFormat}"><option value="persistent">Persistent (user UUID)</option><option value="emailAddress">Email address</option><option value="unspecified">Unspecified</option></select></label></p>
+  <p><label>Require signed authentication requests <select th:field="*{signedRequests}"><option value="false">No</option><option value="true">Yes</option></select></label></p>
+  <p><label>SP public signing certificate (X.509 PEM) <textarea th:field="*{signingCertificate}" maxlength="16000" rows="8"></textarea></label></p>
+  <p>Required for signed requests. Supply only the public certificate.</p>
+  <p><label>Attribute mapping (claim=attribute, one per line) <textarea th:field="*{attributes}" maxlength="20000" rows="6"></textarea></label></p>
+  <p>Supported claims: uid, email, displayName, groups, roles, entitlements. Attribute names must be unique.</p>
+  <button type="submit">Save service provider</button>
+</form>
+<section th:if="${id != null}"><h2>Delete service provider</h2>
+  <form th:action="@{/admin/saml/{id}/delete(id=${id})}" method="post"><input type="hidden" name="version" th:value="${form.version}"><button type="submit">Delete service provider</button></form>
+</section>
+</main></body></html>

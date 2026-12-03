@@ -123,7 +123,32 @@ byte-limit policy and are never redisplayed. Resetting clears lockout counters
 and preserves enabled status and assignments; existing sessions keep their
 normal expiry. Migration V8 adds a shared optimistic version for status/password
 edits. Stale forms return HTTP 409 with current values for review; invalid forms
-return HTTP 400. Other entity-management pages remain pending.
+return HTTP 400.
+
+The console also manages groups and membership at `/admin/groups`, applications
+at `/admin/applications`, roles and their entitlements and user/group assignments
+at `/admin/roles`, and trusted first-party OAuth clients at `/admin/clients`.
+Each list links to create and edit forms. Mutations retain CSRF protection and
+optimistic versions. Membership edits advance the group version; assignment edits
+advance the role version. Stale submissions return HTTP 409; reload the record
+before retrying. Repeated additions/removals do not duplicate access or transition
+events. Entity deletion removes dependent access and registrations, as described
+beside each delete button, while retaining audit history.
+
+OAuth registration uses the same validation as the protocol, including exact
+callbacks, supported grants/scopes and lifetime ceilings. Confidential client
+creation, conversion from public to confidential and explicit secret regeneration
+produce 256-bit random secrets, displayed only in the immediate response with
+`Cache-Control: no-store`. Only SHA-256 hashes are stored. Editing a confidential
+client preserves its secret; changing it to public removes the hash. Regeneration
+invalidates the previous secret immediately. The first-party/prior-consent
+limitation still applies; no consent screen or third-party onboarding was added.
+
+Manual SAML SP registrations at `/admin/saml` include the application, entity ID,
+exact ACS URL, NameID format, optional public X.509 signing certificate, signed
+request requirement and claim-to-attribute mapping. Migration V9 adds versioned
+registrations and JSON attribute mappings without modifying prior migrations.
+SAML login, metadata endpoints and metadata import remain Phase 6 work.
 
 Migration V7 adds an append-only audit log for bootstrap identity creation, login
 success/failure (including throttling), account lockout, authorization-code
@@ -135,8 +160,13 @@ failures roll back issuance and serialization retries commit a single event.
 Database triggers reject updates, deletes and truncation; identity/application
 deletion preserves history. User creation, enable/disable and password reset also
 append identifier-only events in the mutation transaction, so an audit write
-failure rolls back the user change. The audit viewer and other console mutation
-events remain pending.
+failure rolls back the user change. Group, membership, application, role,
+entitlement, assignment, OAuth registration/secret and SAML registration changes
+also append identifier-only events in the same transaction. Deletion events
+identify the deleted aggregate and include its dependent deletions by definition.
+The read-only `/admin/audit` viewer filters by exact actor identifier, event type
+and inclusive UTC dates, with cursor navigation through pages of at most 100
+events. Viewing history requires the same current admin authority.
 
 Login requires CSRF, rotates the session ID, and redirects to the authenticated
 home page. Sign out there with the CSRF-protected form. Tabs sharing the cookie

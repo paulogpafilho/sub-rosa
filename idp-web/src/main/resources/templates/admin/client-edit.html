@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration - Sub-Rosa</title></head>
+<body><main>
+<nav th:replace="~{admin/nav :: navigation}"></nav>
+<h1 th:text="${id == null ? 'Register OAuth client' : 'Edit OAuth client'}"></h1>
+<p>Only trusted first-party clients with prior consent are supported. Confidential client secrets are generated and displayed once.</p>
+<form th:action="${id == null} ? @{/admin/clients} : @{/admin/clients/{id}(id=${id})}" th:object="${form}" method="post">
+  <input th:if="${id != null}" type="hidden" th:field="*{version}">
+  <p><label>Client ID <input th:field="*{clientId}" th:readonly="${id != null}" maxlength="200" required></label></p>
+  <p><label>Application <select th:field="*{applicationId}" required><option value="">Choose application</option><option th:each="app : ${applications}" th:value="${app.id}" th:text="${app.name}"></option></select></label></p>
+  <p><label>Authentication <select th:field="*{authMethod}"><option value="NONE">Public (no secret)</option><option value="CLIENT_SECRET_BASIC">Client secret Basic</option><option value="CLIENT_SECRET_POST">Client secret POST</option></select></label></p>
+  <p><label>Grants (one per line) <textarea th:field="*{grants}" maxlength="20000" required></textarea></label></p>
+  <p>authorization_code, refresh_token, client_credentials. Public clients cannot use client_credentials. Refresh requires authorization_code.</p>
+  <p><label>Scopes (one per line) <textarea th:field="*{scopes}" maxlength="20000"></textarea></label></p>
+  <p>openid, profile, email, groups, roles, offline_access</p>
+  <p><label>Exact redirect URIs (one per line) <textarea th:field="*{redirectUris}" maxlength="20000" rows="4"></textarea></label></p>
+  <p>HTTP or HTTPS URLs without fragments or user information. Authorization code requires a callback and S256 PKCE.</p>
+  <p><label>Access and ID token lifetime (seconds, 1–600) <input type="number" th:field="*{accessSeconds}" min="1" max="600" required></label></p>
+  <p><label>Absolute refresh lifetime (seconds, 1–86400) <input type="number" th:field="*{refreshSeconds}" min="1" max="86400" required></label></p>
+  <button type="submit">Save client</button>
+</form>
+<section th:if="${id != null}">
+  <h2>Regenerate secret</h2><p>The previous secret stops working immediately. Public clients have no secret.</p>
+  <form th:if="${form.authMethod.name() != 'NONE'}" th:action="@{/admin/clients/{id}/secret(id=${id})}" method="post"><input type="hidden" name="version" th:value="${form.version}"><button type="submit">Regenerate secret</button></form>
+  <h2>Delete client</h2><p>This removes its outstanding authorization codes and refresh tokens. Issued JWTs expire normally.</p>
+  <form th:action="@{/admin/clients/{id}/delete(id=${id})}" method="post"><input type="hidden" name="version" th:value="${form.version}"><button type="submit">Delete client and its grants</button></form>
+</section>
+</main></body></html>
