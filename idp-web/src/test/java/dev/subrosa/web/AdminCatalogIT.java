@@ -223,7 +223,7 @@ class AdminCatalogIT {
   }
 
   @Test
-  void managesSamlRegistrationWithoutExposingProtocolEndpoints() throws Exception {
+  void managesSamlRegistrationAlongsidePublicMetadata() throws Exception {
     try (var browser = admin()) {
       browser.save("applications", "name=Invoice&audience=urn:invoice");
       var app = id("applications", "Invoice");
@@ -258,7 +258,9 @@ class AdminCatalogIT {
                           .replace("https%3A%2F%2Fsp.example.test%2Facs", "javascript:bad"))
                   .statusCode())
           .isEqualTo(400);
-      assertThat(browser.get("/saml/metadata").statusCode()).isEqualTo(403);
+      var metadata = browser.get("/saml/metadata");
+      assertThat(metadata.statusCode()).isEqualTo(200);
+      assertThat(metadata.body()).contains("IDPSSODescriptor").doesNotContain("PRIVATE KEY");
       assertThat(browser.change("saml/" + sp + "/delete", "version=1").statusCode()).isEqualTo(302);
     }
   }
@@ -286,7 +288,8 @@ class AdminCatalogIT {
             "clients/example/secret",
             "saml",
             "saml/" + id,
-            "saml/" + id + "/delete"
+            "saml/" + id + "/delete",
+            "saml/import"
           };
       for (var area :
           new String[] {"groups", "applications", "roles", "clients", "saml", "audit"}) {

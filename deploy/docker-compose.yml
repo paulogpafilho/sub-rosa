@@ -44,6 +44,7 @@ services:
       IDP_TOKEN_TTL: ${IDP_TOKEN_TTL:-PT10M}
       IDP_REFRESH_TTL: ${IDP_REFRESH_TTL:-PT24H}
       IDP_CLOCK_SKEW: ${IDP_CLOCK_SKEW:-PT30S}
+      IDP_SAML_SIGN_RESPONSE: ${IDP_SAML_SIGN_RESPONSE:-true}
     healthcheck:
       test: [CMD-SHELL, 'curl --fail --silent --max-time 3 http://127.0.0.1:$${IDP_PORT}/actuator/health >/dev/null']
       interval: 5s
@@ -74,5 +75,24 @@ services:
     depends_on:
       idp:
         condition: service_healthy
+  saml-demo:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        MODULE: demo/saml-app
+        BUILD_IMAGE: ${IDP_BUILD_IMAGE:-maven:3.9.15-eclipse-temurin-21}
+    environment:
+      IDP_ISSUER: ${IDP_ISSUER}
+      SAML_DEMO_PORT: ${SAML_DEMO_PORT:-8082}
+    ports:
+      - "127.0.0.1:${SAML_DEMO_PORT:-8082}:${SAML_DEMO_PORT:-8082}"
+    depends_on:
+      idp:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - saml.localtest.me
 volumes:
   pgdata:

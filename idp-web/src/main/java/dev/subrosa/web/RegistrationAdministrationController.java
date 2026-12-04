@@ -6,6 +6,7 @@ import dev.subrosa.domain.OAuthClient;
 import dev.subrosa.domain.OAuthRegistration;
 import dev.subrosa.domain.SamlAdministration;
 import dev.subrosa.domain.SamlServiceProvider;
+import dev.subrosa.saml.SpMetadataImporter;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -26,6 +27,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
@@ -173,6 +176,36 @@ class RegistrationAdministrationController {
             value.version()));
     model.addAttribute("applications", access.applications());
     return "admin/saml-edit";
+  }
+
+  @PostMapping("/admin/saml/import")
+  String importProvider(
+      @RequestParam UUID applicationId, @RequestParam MultipartFile metadata, Model model) {
+    if (metadata.isEmpty()
+        || metadata.getSize() > dev.subrosa.saml.SamlXml.MAX_BYTES
+        || access.applications().stream().noneMatch(app -> app.id().equals(applicationId))) {
+      throw new IllegalArgumentException(
+          "Choose an application and upload at most 64 KiB of SP metadata");
+    }
+    try {
+      var imported = new SpMetadataImporter().read(metadata.getBytes());
+      model.addAttribute(
+          "form",
+          new SamlForm(
+              applicationId,
+              imported.entityId(),
+              imported.acsUrl(),
+              imported.nameIdFormat(),
+              imported.signingCertificate(),
+              imported.signedRequests(),
+              "uid=uid\nemail=email\ndisplayName=displayName\n"
+                  + "groups=groups\nroles=roles\nentitlements=entitlements",
+              null));
+      model.addAttribute("applications", access.applications());
+      return "admin/saml-edit";
+    } catch (java.io.IOException exception) {
+      throw new IllegalArgumentException("Cannot read uploaded SP metadata");
+    }
   }
 
   @PostMapping("/admin/saml")

@@ -4,6 +4,15 @@
 <body><main>
 <nav th:replace="~{admin/nav :: navigation}"></nav>
 <h1 th:text="${id == null ? 'Register SAML service provider' : 'Edit SAML service provider'}"></h1>
+<section th:if="${id == null}">
+<h2>Import SP metadata</h2>
+<form th:action="@{/admin/saml/import}" method="post" enctype="multipart/form-data">
+  <p><label>Application <select name="applicationId" required><option value="">Choose application</option><option th:each="app : ${applications}" th:value="${app.id}" th:text="${app.name}"></option></select></label></p>
+  <p><label>SP metadata XML (up to 64 KiB) <input type="file" name="metadata" accept=".xml,application/xml,text/xml" required></label></p>
+  <p>Review the entity ID, callback and certificate before saving. Uploads do not verify the publisher's identity.</p>
+  <button type="submit">Import for review</button>
+</form>
+</section>
 <form th:action="${id == null} ? @{/admin/saml} : @{/admin/saml/{id}(id=${id})}" th:object="${form}" method="post">
   <input th:if="${id != null}" type="hidden" th:field="*{version}">
   <p><label>Application <select th:field="*{applicationId}" required><option value="">Choose application</option><option th:each="app : ${applications}" th:value="${app.id}" th:text="${app.name}"></option></select></label></p>

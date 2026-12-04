@@ -4,6 +4,7 @@ import dev.subrosa.domain.AuditEvent;
 import dev.subrosa.domain.AuditLog;
 import dev.subrosa.domain.SamlAdministration;
 import dev.subrosa.domain.SamlServiceProvider;
+import dev.subrosa.domain.SamlServiceProviderRepository;
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Stores explicit SAML registrations and public certificate material with optimistic versions. */
 @Repository
 @Transactional
-public class SamlAdministrationAdapter implements SamlAdministration {
+public class SamlAdministrationAdapter
+    implements SamlAdministration, SamlServiceProviderRepository {
   private final JdbcTemplate jdbc;
   private final AuditLog audit;
   private final Clock clock;
@@ -59,6 +61,16 @@ public class SamlAdministrationAdapter implements SamlAdministration {
             id)
         .stream()
         .findFirst();
+  }
+
+  @Override
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Optional<SamlServiceProvider> findByEntityId(String entityId) {
+    return jdbc
+        .queryForList("SELECT id FROM saml_sps WHERE entity_id=?", UUID.class, entityId)
+        .stream()
+        .findFirst()
+        .flatMap(this::find);
   }
 
   @Override

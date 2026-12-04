@@ -1,0 +1,16 @@
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.example"><md:IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol"><md:KeyDescriptor use="signing"><ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:X509Data><ds:X509Certificate>MIIC3TCCAcWgAwIBAgIIAa18aMI2R6swDQYJKoZIhvcNAQEMBQAwHDEaMBgGA1UE
+AxMRU0FNTCB0ZXN0IGZpeHR1cmUwIBcNMjYxMjA0MTg1NjQ1WhgPMjEyNjExMTAx
+ODU2NDVaMBwxGjAYBgNVBAMTEVNBTUwgdGVzdCBmaXh0dXJlMIIBIjANBgkqhkiG
+9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0M/4oTIfdqUAfynsVg+kpVVsAH7+Y+VqP7TQ
+k3GWZvu9j0NmvuWZDPtcxFcu1DlFCgDh4Y3VXn2wD2dI/Kl5cOrp1z877jkwmKGl
+qJqJKMb5wSa4S6Q7L5LQkW0V2YfaXseB8AN5qvgTH62r9DX7WKu9ipa+NYj/x0q1
+ESlsIC+GgeXilfcGpbdcLgais/VwdDfnK5qhrlWwkn2lu/Ss2V7cer6W9KUlzBLv
+xdW5WhyWiU5EQKN4MkHlpKWpoT/qwUN65wKK/VMgqXpLdzwhiK+9dNEKbg0lNhIl
+YkWEVpSyhZJFdmasIbq2R7YgdInfKtQgDknYgZvxupYPc1t2FQIDAQABoyEwHzAd
+BgNVHQ4EFgQUwlKo10VeYlx3lYaVy3bU832ezXcwDQYJKoZIhvcNAQEMBQADggEB
+AM3P7YywmFXJePkfyD+03qtB2LW19S5y+h8QLL/227kVZGj4thPK/HItuqSuMRuM
+HiuIN4VdWySvB+yigH1lZnvZV/m+OBmG1kxBGlGLK57HngCBpnSpW05bomdORw51
+xeEyNUbvqwGpo7j0Q+SPNUnJTQkVsBevyhDIxIaX8SyAGSouyEWx3Wx8fcrfofCI
+PxkT5wkfVNGbUtbErTzkMXikKjGs9ws2vxUibxeFXwe7j0iskTrCMqh8+bufiX9I
+tyAbZ8UFhHKFIoMMOXsA5hpolGShYXN/5R+0cmwQVLkldmNgYK8hA8bFQ0ADnF9E
+GJMz+PuYba1WFIvOPeJWlv8=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></md:KeyDescriptor><md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example/saml/sso"/></md:IDPSSODescriptor></md:EntityDescriptor>

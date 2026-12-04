@@ -61,6 +61,10 @@ public record AuditEvent(Instant occurredAt, Type type, String actor, String tar
     SAML_SP_UPDATED,
     /** An administrator deleted a SAML service provider. */
     SAML_SP_DELETED,
+    /** A signed SAML success response was assembled without recording its assertion. */
+    SAML_RESPONSE_ISSUED,
+    /** A trusted request received a signed SAML failure status. */
+    SAML_RESPONSE_DENIED,
     /** Bootstrap or an administrator created an identity. */
     USER_CREATED,
     /** An administrator enabled an identity. */

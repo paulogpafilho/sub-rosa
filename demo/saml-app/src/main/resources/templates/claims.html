@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Sub-Rosa SAML demo</title></head>
+<body>
+<h1>Sub-Rosa SAML demo</h1>
+<p>Subject: <span th:text="${subject}"></span></p>
+<p>Attributes verified by Spring Security's independent SAML service provider:</p>
+<table><thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+<tbody><tr th:each="attribute : ${attributes}"><td th:text="${attribute.key}"></td><td th:text="${attribute.value}"></td></tr></tbody></table>
+<p>Logging out here ends the demo session. The IdP session remains available for SSO.</p>
+<form th:action="@{/logout}" method="post"><button type="submit">Log out of demo</button></form>
+</body></html>

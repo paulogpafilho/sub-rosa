@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Continue to application</title></head>
+<body>
+<form th:attr="action=${acs}" method="post">
+  <input type="hidden" name="SAMLResponse" th:value="${samlResponse}">
+  <input th:if="${relayState != null}" type="hidden" name="RelayState" th:value="${relayState}">
+  <noscript><p>Continue to your application.</p></noscript>
+  <button type="submit">Continue</button>
+</form>
+<script th:attr="nonce=${nonce}">document.forms[0].submit();</script>
+</body></html>

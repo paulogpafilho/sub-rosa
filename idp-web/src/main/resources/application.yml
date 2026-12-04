@@ -20,6 +20,10 @@ spring:
     timeout: ${IDP_SESSION_IDLE_TIMEOUT:30m}
     jdbc:
       initialize-schema: never
+  servlet:
+    multipart:
+      max-file-size: 64KB
+      max-request-size: 72KB
   flyway:
     enabled: true
 server:
@@ -32,6 +36,8 @@ server:
         secure: true
 idp:
   issuer: ${IDP_ISSUER}
+  saml:
+    sign-response: ${IDP_SAML_SIGN_RESPONSE:true}
   identity:
     bcrypt-cost: ${IDP_BCRYPT_COST:12}
     password-max-bytes: ${IDP_PASSWORD_MAX_BYTES:72}

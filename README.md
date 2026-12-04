@@ -92,7 +92,7 @@ The sample uses port 9000 and issuer `http://idp.localtest.me:9000`. Keep `IDP_P
 the port in `IDP_ISSUER`, and the database port/name in `IDP_DB_URL` consistent with
 their other settings. `IDP_HOSTNAME` must match the issuer hostname; Compose adds
 that hostname as a network alias so browsers and future demo containers use the
-same issuer. The demos are not yet wired for login.
+same issuer. Both demos are wired for login after explicit registration.
 
 PostgreSQL is not published to the host. The IdP binds to host loopback only and
 waits for database health before starting. Flyway creates the initial session
@@ -148,7 +148,60 @@ Manual SAML SP registrations at `/admin/saml` include the application, entity ID
 exact ACS URL, NameID format, optional public X.509 signing certificate, signed
 request requirement and claim-to-attribute mapping. Migration V9 adds versioned
 registrations and JSON attribute mappings without modifying prior migrations.
-SAML login, metadata endpoints and metadata import remain Phase 6 work.
+The console can also import one uploaded SP EntityDescriptor for review before
+saving. Uploads are limited to 64 KiB, cannot fetch remote resources, and must
+contain one explicit HTTP-POST ACS and at most one signing certificate. Review
+the publisher's entity ID, callback and certificate through a trusted channel;
+an uploaded metadata signature is not a substitute for establishing trust.
+
+### SAML browser SSO
+
+`GET /saml/metadata` publishes IdP metadata and the active/retiring public signing
+certificates. `GET /saml/sso` accepts HTTP-Redirect AuthnRequests; `POST /saml/sso`
+accepts HTTP-POST requests. Responses use HTTP-POST. The registered entity ID,
+callback and destination must match exactly. Required signatures and any supplied
+signatures are verified against the registered certificate, with RSA-SHA256 and
+SHA-256 digests. XML parsing disables DTDs, external entities, external schemas
+and XInclude, and bounds document size and depth.
+
+Assertions are always signed; the enclosing response is signed by default
+(`IDP_SAML_SIGN_RESPONSE=false` disables only successful response signatures).
+Assertions expire after five minutes and bind the audience, request ID and
+recipient. The shared ClaimsMapper supplies application-scoped attributes. The
+default persistent NameID is the user UUID; registrations may select emailAddress
+or unspecified. ForceAuthn starts a fresh login, while IsPassive returns a signed
+NoPassive status if authentication would require interaction. Trusted failures
+receive signed SAML statuses; untrusted requests receive local errors.
+
+V10 adds database-backed request replay protection. The replay claim, response
+creation and identifier-only audit event share a transaction. Failed signing or
+audit writes roll back the claim; concurrent submissions have at most one winner.
+Pending logins expire with the request, revalidate registration versions, and
+recheck current enabled-user access after authentication. Unsupported request
+features, including requested authentication contexts, are rejected explicitly.
+
+The independent Spring Security SP runs at **http://saml.localtest.me:8082/**.
+This hostname shares the `localtest.me` browser site with the IdP, allowing its
+`SameSite=Lax` session cookie on the SAML POST callback. Use this URL rather than
+localhost. The demo downloads IdP metadata at startup and uses a distinct
+`SAML_DEMO_SESSION` cookie. Restart it after signing-key rotation to reload trust.
+
+After applying `deploy/seed.sql` for an existing enabled user, explicitly register
+the local demo (these commands do not create users or grant administrator access):
+
+```powershell
+Get-Content deploy/seed-saml.sql | docker compose --env-file .env -f deploy/docker-compose.yml exec -T postgres psql -U <DB_USER> -d <DB_NAME> -p <DB_PORT> -v seed_entity_id=http://saml.localtest.me:8082/saml2/service-provider-metadata/sub-rosa -v seed_acs_url=http://saml.localtest.me:8082/login/saml2/sso/sub-rosa
+```
+
+Replace the database placeholders with values from `.env`.
+Alternatively, use `/admin/saml` to register those exact URLs or upload the demo's
+metadata from `/saml2/service-provider-metadata/sub-rosa`. Repeat seeding preserves
+existing trust. Change both URLs when changing `SAML_DEMO_PORT`.
+
+Log in to the OIDC demo, then open the SAML demo in the same browser: the IdP
+session supplies SSO without another password prompt. Logging out of either demo
+ends only that application's session. SAML SLO, IdP-initiated SSO, encrypted
+assertions and artifact binding are outside this MVP.
 
 Migration V7 adds an append-only audit log for bootstrap identity creation, login
 success/failure (including throttling), account lockout, authorization-code
@@ -305,7 +358,7 @@ key leaves JWKS and signature verification; its encrypted database history remai
 The domain permits final RETIRED status after that deadline; a cleanup scheduler
 is deferred. RETIRED keys are never published.
 The certificate is valid for ten years; rotate before expiry. Sharing the signing
-key between OIDC and future SAML is a deliberate MVP simplification.
+key between OIDC and SAML is a deliberate MVP simplification.
 
 `JwtSignatures` uses Nimbus JOSE+JWT for RS256 signing and signature verification,
 with a required `kid` resolved only against the local published keys. It rejects

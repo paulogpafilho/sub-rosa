@@ -1,0 +1,20 @@
+server:
+  port: ${SAML_DEMO_PORT:8082}
+  servlet:
+    session:
+      cookie:
+        name: SAML_DEMO_SESSION
+        http-only: true
+        same-site: lax
+spring:
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          sub-rosa:
+            entity-id: http://saml.localtest.me:${SAML_DEMO_PORT:8082}/saml2/service-provider-metadata/sub-rosa
+            name-id-format: urn:oasis:names:tc:SAML:2.0:nameid-format:persistent
+            acs:
+              location: http://saml.localtest.me:${SAML_DEMO_PORT:8082}/login/saml2/sso/sub-rosa
+            assertingparty:
+              metadata-uri: ${IDP_ISSUER:http://idp.localtest.me:9000}/saml/metadata

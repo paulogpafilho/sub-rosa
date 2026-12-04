@@ -39,7 +39,7 @@ class SecurityConfiguration {
     http.authenticationProvider(
         new IdentityAuthenticationProvider(authentication, throttle, audit, clock));
     http.cors(Customizer.withDefaults());
-    http.csrf(csrf -> csrf.ignoringRequestMatchers("/oauth2/token", "/userinfo"));
+    http.csrf(csrf -> csrf.ignoringRequestMatchers("/oauth2/token", "/userinfo", "/saml/sso"));
     http.authorizeHttpRequests(
         requests ->
             requests
@@ -53,9 +53,13 @@ class SecurityConfiguration {
                     "/oauth2/authorize",
                     "/oauth2/authorize/resume",
                     "/userinfo",
+                    "/saml/metadata",
+                    "/saml/sso",
+                    "/saml/sso/resume",
                     "/.well-known/openid-configuration")
                 .permitAll()
-                .requestMatchers(HttpMethod.POST, "/oauth2/authorize", "/oauth2/token", "/userinfo")
+                .requestMatchers(
+                    HttpMethod.POST, "/oauth2/authorize", "/oauth2/token", "/userinfo", "/saml/sso")
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/login", "/logout")
                 .permitAll()
@@ -77,9 +81,12 @@ class SecurityConfiguration {
                               AbsoluteSessionTimeoutFilter.AUTHENTICATED_AT, clock.millis());
                       response.sendRedirect(
                           request.getContextPath()
-                              + (request.getSession().getAttribute(OAuthController.PENDING) != null
-                                  ? "/oauth2/authorize/resume"
-                                  : "/"));
+                              + (request.getSession().getAttribute(SamlController.PENDING) != null
+                                  ? "/saml/sso/resume"
+                                  : request.getSession().getAttribute(OAuthController.PENDING)
+                                          != null
+                                      ? "/oauth2/authorize/resume"
+                                      : "/"));
                     }));
     http.logout(
         logout ->

@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-/** Explicit, versioned SAML registration; protocol processing is a separate phase. */
+/** Explicit, versioned SAML trust registration with local public certificate material. */
 public record SamlServiceProvider(
     UUID id,
     UUID applicationId,
