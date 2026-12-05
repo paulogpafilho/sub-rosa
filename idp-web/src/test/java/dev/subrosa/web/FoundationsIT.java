@@ -119,6 +119,24 @@ class FoundationsIT {
   }
 
   @Test
+  void publicPagesAndErrorsRestrictContentAndReferrerDisclosure() throws Exception {
+    try (var client = HttpClient.newHttpClient()) {
+      for (var path : new String[] {"/login", "/oauth2/authorize", "/saml/sso"}) {
+        var response = get(client, path);
+        assertThat(response.statusCode()).isIn(200, 400);
+        assertThat(response.headers().firstValue("Content-Security-Policy"))
+            .hasValue(
+                "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+        assertThat(response.headers().firstValue("Referrer-Policy")).hasValue("no-referrer");
+        assertThat(response.headers().firstValue("X-Content-Type-Options")).hasValue("nosniff");
+        assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
+        assertThat(response.headers().firstValue("Cache-Control").orElseThrow())
+            .contains("no-store");
+      }
+    }
+  }
+
+  @Test
   void healthAndLoginArePublicAndOtherRoutesRequireAuthentication() throws Exception {
     try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
       var health = get(client, "/actuator/health");

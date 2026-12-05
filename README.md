@@ -2,6 +2,66 @@
 
 A Java 21 identity provider for testing and demo-purposes.
 
+After configuring `.env` as described below, start and register both demos with
+`./deploy/demo.ps1 -Username <existing-enabled-user>` in PowerShell. On a fresh
+database, use the bootstrap username from `.env`. Follow the
+[walkthrough](docs/walkthrough.md) to demonstrate OIDC login, SAML SSO and audit.
+See the [threat model](docs/threat-model.md), [ADRs](docs/adr/README.md) and
+[verification results and limitations](docs/verification.md). This project does
+not claim OpenID certification.
+
+```mermaid
+flowchart LR
+    Browser --> OIDC[OIDC demo / independent RP]
+    Browser --> SAML[SAML demo / independent SP]
+    OIDC --> Web[IdP web adapter / login and admin]
+    SAML --> Web
+    Web --> Protocols[Hand-built OIDC and SAML protocols]
+    Protocols --> Domain[Framework-free domain and ports]
+    Web --> Persistence[JPA persistence adapter]
+    Persistence --> Domain
+    Persistence --> DB[(PostgreSQL / sessions, grants, keys, audit)]
+```
+
+## Concepts and supported scope
+
+| Concept | Meaning |
+| --- | --- |
+| Application | An access boundary with an audience and its own roles |
+| Group | Global membership, such as Finance, which can grant roles in several applications |
+| Role | A job function inside one application, such as Approver |
+| Entitlement | A flat permission on a role, such as `invoices:approve`; no direct user grants |
+| OAuth/OIDC client (RP) | A registered application integration with exact callbacks, grants, scopes and authentication method |
+| SAML service provider (SP) | A registered integration with an exact entity ID/ACS, certificate policy and attribute mapping |
+
+One application can own multiple client/SP registrations. Both protocols use the
+same effective-access model and stable UUID subject. A user's global group names
+can appear in claims; roles and entitlements are limited to the target application.
+
+| Specification/profile | Implemented subset and limitations |
+| --- | --- |
+| OAuth 2.0 / OIDC Core | Code flow with mandatory S256 PKCE, discovery, RS256 ID tokens, GET/POST userinfo with bearer header, exact callbacks, nonce, prompt=none/login and max_age |
+| OAuth client authentication | Public clients, client_secret_basic and client_secret_post; client credentials produces access tokens only |
+| PKCE / JWT access tokens | S256 only; RFC 9068 `at+jwt` access tokens with application audience |
+| Refresh | Opaque hashed tokens, rotation, absolute expiry, family revocation on reuse; requires offline_access and refresh grant |
+| SAML 2.0 Web Browser SSO | SP-initiated Redirect/POST requests and POST responses, signed assertions, optional response signing enabled by default, ForceAuthn/IsPassive and public metadata |
+
+Only trusted first-party clients with prior consent are supported. Mandatory PKCE
+and rejection of unsupported OIDC request features deliberately limit Basic OP
+compatibility. Userinfo requires a bearer header rather than accepting body/query
+tokens. No consent UI, dynamic registration, implicit/hybrid/ROPC, phone/address
+claims, request objects, arbitrary claims requests, introspection/revocation
+endpoint, MFA or global logout is included. SAML SLO, IdP-initiated SSO, encrypted
+assertions and artifact binding are excluded. Consult the measured conformance
+results before interpreting any standards reference as full profile compliance.
+
+The demo uses HTTP on loopback, a shared OIDC/SAML RSA signing key, an environment
+master key and self-signed SAML signing certificates. IP throttling is per instance;
+sessions and security-critical replay transitions are shared in PostgreSQL.
+Issued JWTs and relying-party sessions retain their normal lifetime after local
+IdP logout. A non-local TLS/proxy deployment and automated key rotation/cleanup
+are outside this repository's current implementation.
+
 ## Modules
 
 | Module | Responsibility |
@@ -464,7 +524,8 @@ Implementation references: [OAuth 2.0](https://www.rfc-editor.org/rfc/rfc6749),
 [PKCE](https://www.rfc-editor.org/rfc/rfc7636),
 [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html) and
 [OAuth security BCP](https://www.rfc-editor.org/rfc/rfc9700).
-The OpenID conformance suite remains Phase 7 work; this implementation is not certified.
+The [verification report](docs/verification.md) records external checks and their
+limitations; this implementation is not certified.
 
 `IDP_BUILD_IMAGE` optionally overrides the Maven build-stage image (default
 `maven:3.9.15-eclipse-temurin-21`). A trusted local build image with cached Maven

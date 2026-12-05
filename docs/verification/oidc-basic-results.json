@@ -1,0 +1,586 @@
+{
+  "suite_commit": "f3711e8eedea61ab1c0684587d98f823abd23ac7",
+  "plan_name": "oidcc-basic-certification-test-plan",
+  "plan_id": "D5dkOFbSnN1MX",
+  "issuer": "http://idp.localtest.me:19000",
+  "variant": {
+    "server_metadata": "discovery",
+    "client_registration": "static_client"
+  },
+  "date": "2026-12-04",
+  "suite_version": "5.3.5",
+  "certified": false,
+  "modules": [
+    {
+      "test": "oidcc-server",
+      "id": "XbrnckZfRyoqXN9",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-response-type-missing",
+      "id": "RbnklJroPhvEIoK",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "PASSED",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-userinfo-get",
+      "id": "MR3rJPPXezZXnqf",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-userinfo-post-header",
+      "id": "WI6eSBPvsAJW95V",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-userinfo-post-body",
+      "id": "sjRbsAingJw0Gsz",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-request-without-nonce-succeeds-for-code-flow",
+      "id": "WRHk6vFdnBEmDwR",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-scope-profile",
+      "id": "UP4RDyeRUjlOYuA",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-scope-email",
+      "id": "6a6fFzNRkBmIVGR",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-scope-address",
+      "id": "Lu5DfSK48OCBgdf",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "SKIPPED",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-scope-phone",
+      "id": "E36w8XuPSy5VasV",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "SKIPPED",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-scope-all",
+      "id": "nUP6cfQsd3N888X",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "SKIPPED",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-alternate-happy-flow",
+      "id": "MvMpWRSVhXwaZ6w",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-display-page",
+      "id": "u5pr5NuwBjTGd3h",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-display-popup",
+      "id": "os9iEgE0zeH7Zhd",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-prompt-login",
+      "id": "na1XMbEu4K6WmxW",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-prompt-none-not-logged-in",
+      "id": "M9n0w7UPIooXaQ7",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckErrorFromAuthorizationEndpointIsOneThatRequiredAUserInterface",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-prompt-none-logged-in",
+      "id": "VIiCdektoPEhhio",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-max-age-1",
+      "id": "OdFJmDRUlmxO81c",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-max-age-10000",
+      "id": "UywheYocTMxbcKC",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-request-with-unknown-parameter-succeeds",
+      "id": "1BhjjOm2BI5eRkg",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-id-token-hint",
+      "id": "zqn8ybChdFJldCK",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-login-hint",
+      "id": "2sBYTC2wdK5JKPW",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ui-locales",
+      "id": "tolqBnUiTPQmYJz",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-claims-locales",
+      "id": "rky6de780FND1pE",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-request-with-acr-values-succeeds",
+      "id": "vXFUv7bx7PrUlws",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-codereuse",
+      "id": "ZHKBZ0uWc9BmQi9",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-codereuse-30seconds",
+      "id": "vWlk1iEvUx3hHSd",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-registered-redirect-uri",
+      "id": "QQBnTFxBMWTw92n",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "WAITING",
+      "result": "INCOMPLETE",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-ensure-post-request-succeeds",
+      "id": "4sGktUoIQevLA3i",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "WARNING",
+      "conditions": [
+        {
+          "condition": "ExpectRedirectUriHasBeenCalled",
+          "result": "WARNING"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-server-client-secret-post",
+      "id": "RlHIdXCTUqTkhru",
+      "variant": {
+        "client_auth_type": "client_secret_post",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-unsigned-request-object-supported-correctly-or-rejected-as-unsupported",
+      "id": "Qe1C66F9K4cRSQC",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckDiscEndpointRequestParameterSupported",
+          "result": "WARNING"
+        },
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-claims-essential",
+      "id": "PjtlAl3rGhrSZc0",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-request-object-with-redirect-uri",
+      "id": "xt1FFh3ZtikPJsr",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "WAITING",
+      "result": "INCOMPLETE",
+      "conditions": []
+    },
+    {
+      "test": "oidcc-refresh-token",
+      "id": "xoX9kXnaLlh2A6U",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "INTERRUPTED",
+      "result": "FAILED",
+      "conditions": [
+        {
+          "condition": "CheckIfAuthorizationEndpointError",
+          "result": "FAILURE"
+        }
+      ]
+    },
+    {
+      "test": "oidcc-ensure-request-with-valid-pkce-succeeds",
+      "id": "L9Hit480zOzmFj6",
+      "variant": {
+        "client_auth_type": "client_secret_basic",
+        "response_type": "code",
+        "response_mode": "default"
+      },
+      "status": "FINISHED",
+      "result": "PASSED",
+      "conditions": []
+    }
+  ],
+  "result_counts": {
+    "FAILED": 27,
+    "PASSED": 2,
+    "SKIPPED": 3,
+    "INCOMPLETE": 2,
+    "WARNING": 1
+  }
+}

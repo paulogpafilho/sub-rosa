@@ -13,7 +13,9 @@ ARG MODULE=idp-web
 RUN mvn -B -ntp -pl ${MODULE} -am -DskipTests package
 
 FROM eclipse-temurin:21-jre-jammy
-RUN groupadd --system subrosa && useradd --system --gid subrosa --home-dir /app subrosa
+RUN apt-get update && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system subrosa && useradd --system --gid subrosa --home-dir /app subrosa
 WORKDIR /app
 ARG MODULE=idp-web
 COPY --from=build --chown=subrosa:subrosa /workspace/${MODULE}/target/*.jar app.jar

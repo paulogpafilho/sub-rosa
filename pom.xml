@@ -34,6 +34,12 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <opensaml.version>5.2.3</opensaml.version>
     <nimbus-jose-jwt.version>10.10</nimbus-jose-jwt.version>
+    <!-- Phase 7 scan: keep security patches until the Boot BOM includes them. -->
+    <tomcat.version>11.0.25</tomcat.version>
+    <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
+    <jackson-bom.version>3.1.7</jackson-bom.version>
+    <guava.version>33.7.2-jre</guava.version>
+    <bouncycastle.version>1.85</bouncycastle.version>
     <archunit.version>1.4.1</archunit.version>
     <spotless.version>3.0.0</spotless.version>
     <google-java-format.version>1.28.0</google-java-format.version>
@@ -44,6 +50,26 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcpkix-jdk18on</artifactId>
+        <version>${bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcprov-jdk18on</artifactId>
+        <version>${bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcutil-jdk18on</artifactId>
+        <version>${bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${guava.version}</version>
+      </dependency>
       <dependency>
         <groupId>com.nimbusds</groupId>
         <artifactId>nimbus-jose-jwt</artifactId>

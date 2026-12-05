@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-04",
+  "scanner": "ZAP 2.17.1",
+  "target": "http://idp.localtest.me:19000",
+  "mode": "unauthenticated baseline; passive rules; 1 minute spider",
+  "alerts": [
+    {
+      "pluginid": "90004",
+      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+      "riskdesc": "Low (Medium)",
+      "confidence": "2"
+    },
+    {
+      "pluginid": "90004",
+      "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+      "riskdesc": "Low (Medium)",
+      "confidence": "2"
+    },
+    {
+      "pluginid": "90004",
+      "name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+      "riskdesc": "Low (Medium)",
+      "confidence": "2"
+    },
+    {
+      "pluginid": "10063",
+      "name": "Permissions Policy Header Not Set",
+      "riskdesc": "Low (Medium)",
+      "confidence": "2"
+    },
+    {
+      "pluginid": "10111",
+      "name": "Authentication Request Identified",
+      "riskdesc": "Informational (High)",
+      "confidence": "3"
+    },
+    {
+      "pluginid": "10049",
+      "name": "Non-Storable Content",
+      "riskdesc": "Informational (Medium)",
+      "confidence": "2"
+    },
+    {
+      "pluginid": "10112",
+      "name": "Session Management Response Identified",
+      "riskdesc": "Informational (Medium)",
+      "confidence": "2"
+    }
+  ]
+}

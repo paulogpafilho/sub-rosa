@@ -14,6 +14,8 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
@@ -39,6 +41,17 @@ class SecurityConfiguration {
     http.authenticationProvider(
         new IdentityAuthenticationProvider(authentication, throttle, audit, clock));
     http.cors(Customizer.withDefaults());
+    http.headers(
+        headers ->
+            headers
+                .addHeaderWriter(
+                    new StaticHeadersWriter(
+                        "Content-Security-Policy",
+                        "default-src 'none'; base-uri 'none';"
+                            + " frame-ancestors 'none'; form-action 'self'"))
+                .referrerPolicy(
+                    policy ->
+                        policy.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)));
     http.csrf(csrf -> csrf.ignoringRequestMatchers("/oauth2/token", "/userinfo", "/saml/sso"));
     http.authorizeHttpRequests(
         requests ->

@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04",
+  "scanner": "Trivy 0.77.0",
+  "image_id": "sha256:c7b5234af03aa2403aeb6b6e83e7f8cb68272dbf5a260807dab539e530d16dc3",
+  "results": [
+    {
+      "target": "sub-rosa-phase7-idp:latest (ubuntu 22.04)",
+      "type": "ubuntu",
+      "severity_counts": {
+        "MEDIUM": 34,
+        "LOW": 28
+      },
+      "fixable_count": 0
+    },
+    {
+      "target": "Java",
+      "type": "jar",
+      "severity_counts": {},
+      "fixable_count": 0
+    }
+  ],
+  "demo_images": [
+    {
+      "name": "oidc-demo",
+      "image_id": "sha256:ab7daa5472a67d3b3a6662d726bf67809b2bbb30ecdd655a93a353336ae9bb9c",
+      "severity_counts": {
+        "MEDIUM": 34,
+        "LOW": 28
+      },
+      "fixable_count": 0
+    },
+    {
+      "name": "saml-demo",
+      "image_id": "sha256:71d3c6ceda17ea19cf18d13c0dab0a885cd557175917c5216dbb705f839f3bf3",
+      "severity_counts": {
+        "MEDIUM": 34,
+        "LOW": 28
+      },
+      "fixable_count": 0
+    }
+  ]
+}
